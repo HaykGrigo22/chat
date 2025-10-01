@@ -1,0 +1,17 @@
+{% if message.text %}
+
+    {{ message.text }}
+
+{% elif message.file %}
+
+    {% if message.is_image %}
+        <div style="max-width: 300px; max-height: 300px; overflow: hidden;">
+            <img src="{{ message.file.url }}" style="width: 100%; height: auto; object-fit: contain;" class="rounded-lg shadow mt-2">
+        </div>
+
+    {% else %}
+        <a class="cursor-pointer italic hover:underline" href="{{ message.file.url }}" download>{{ message.filename }}</a>
+
+    {% endif %}
+
+{% endif %}

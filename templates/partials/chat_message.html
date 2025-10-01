@@ -1,0 +1,31 @@
+{% if swap_oob %}
+<li hx-swap-oob="beforeend:#chat_messages" class="chat-message {% if message.author == user %}chat-message-right{% else %}chat-message-left{% endif %}">
+{% else %}
+<li class="chat-message {% if message.author == user %}chat-message-right{% else %}chat-message-left{% endif %}">
+{% endif %}
+
+    {% if message.author != user %}
+        <div class="avatar">
+            <a href="#"><img src="https://pbs.twimg.com/profile_images/508601156767997952/fFTdKUf2_400x400.jpeg" alt="avatar"></a>
+        </div>
+    {% endif %}
+
+    {% if message.author == user %}
+        <div class="message-bubble message-bubble-right">
+            {% include "partials/message_content.html" %}
+        </div>
+        <div class="message-tail-right">
+            <svg height="13" width="8"><path fill="#bbf7d0" d="M6.3,10.4C1.5,8.7,0.9,5.5,0,0.2L0,13l5.2,0C7,13,9.6,11.5,6.3,10.4z"/></svg>
+        </div>
+    {% else %}
+        <div class="message-tail-left">
+            <svg height="13" width="8"><path fill="white" d="M2.8,13L8,13L8,0.2C7.1,5.5,6.5,8.7,1.7,10.4C-1.6,11.5,1,13,2.8,13z"/></svg>
+        </div>
+        <div class="message-bubble message-bubble-left">
+            {% include "partials/message_content.html" %}
+        </div>
+        <div class="message-info">
+            <span class="username">{{ message.author.username }}</span>
+        </div>
+    {% endif %}
+</li>

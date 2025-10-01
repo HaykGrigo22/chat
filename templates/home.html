@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Главная{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="chat-wrapper block max-w-2xl mx-auto my-10 px-6">
+    <div id="chat_window" class="chat-window">
+        <div class="chat-header">
+            <h2 class="chat-title">{{ chat.chat_name }}</h2>
+            <span id="online-count" class="online-count"></span> <span> online</span>
+        </div>
+        <div id="chat_container" class="chat-container">
+            <ul id="chat_messages" class="chat-messages">
+                {% for message in messages reversed %}
+                {% include "partials/chat_message.html" %}
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="chat-input-area">
+            <form id="chat_message_form"
+                  class="chat-form"
+                  hx-ext="ws"
+                  ws-connect="/ws/chatroom/{{ chat.chat_name }}/"
+                  ws-send
+                  _="on htmx:wsAfterSend reset() me">
+                {% csrf_token %}
+                {{ form }}
+            </form>
+            <form id="chat_file_form"
+                  enctype="multipart/form-data"
+                  class="flex items-center gap-3 w-full px-4 py-2 border-t border-gray-300 bg-white dark:bg-gray-800"
+                  hx-post="{% url 'chat-file-upload' chat.chat_name %}"
+                  hx-target="#chat_messages"
+                  hx-swap="none"
+                  _="on htmx:beforeSend reset() me">
+
+                {% csrf_token %}
+
+                <label for="id_file" class="cursor-pointer text-sm text-blue-600 dark:text-blue-400 hover:underline">
+                    📎 Upload File
+                </label>
+                <input type="file"
+                       name="file"
+                       id="id_file"
+                       class="hidden"
+                       onchange="this.form.querySelector('button').classList.remove('opacity-50')">
+
+                <button type="submit"
+                        class="ml-auto bg-blue-600 text-white text-sm py-2 px-4 rounded-lg hover:bg-blue-700 transition-opacity opacity-50 cursor-pointer"
+                        disabled>
+                    Submit
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block javascript %}
+
+<script>
+    function scrollToBottom(time = 0) {
+      setTimeout(() => {
+        const container = document.getElementById('chat_container');
+        if (container) {
+          container.scrollTop = container.scrollHeight;
+        }
+      }, time);
+    }
+
+    scrollToBottom();
+
+    document.body.addEventListener('htmx:afterSwap', (event) => {
+
+      if (event.detail.target.id === 'chat_messages') {
+        scrollToBottom(50); // с небольшой задержкой
+      }
+    });
+</script>
+
+<script>
+  const fileInput = document.getElementById("id_file");
+  const submitButton = document.querySelector("#chat_file_form button");
+
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files.length > 0) {
+      submitButton.classList.remove("opacity-50");
+      submitButton.removeAttribute("disabled");
+    }
+  });
+</script>
+
+
+{% endblock %}
